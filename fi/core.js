@@ -143,7 +143,7 @@ function openPicker(item){
       <div class="sbox-body">
         ${S.packs.map(p => `
           <button class="sres" data-pack="${p.id}">
-            <span class="crest" style="width:30px;height:30px;font-size:11px;background:linear-gradient(150deg,#1FD87F,#0C7F49);color:#04180E"><span>${ic('folder')}</span></span>
+            <span class="qa-ic" style="width:30px;height:30px">${ic('folder')}</span>
             <span class="sres-main"><b>${esc(p.title)}</b><span>${p.items.length} item${p.items.length===1?'':'s'}</span></span>
           </button>`).join('')}
         <div style="padding:10px 16px 4px;border-top:1px solid var(--line);margin-top:6px">
@@ -156,10 +156,11 @@ function openPicker(item){
   ov.onclick = e => { if (e.target === ov || e.target.closest('[data-close]')) close(); };
   $$('[data-pack]', ov).forEach(b => b.onclick = () => { addToPack(b.dataset.pack, item); close(); });
   $('[data-new]', ov).onclick = () => {
-    const name = prompt('Name your research pack', item.suggestPack || 'New research');
-    if (name === null) return;
-    const p = createPack(name.trim() || 'Untitled research');
-    addToPack(p.id, item); close();
+    close();
+    askName('Name your research pack', item.suggestPack || 'New research', name => {
+      const p = createPack(name || 'Untitled research');
+      addToPack(p.id, item);
+    });
   };
 }
 
@@ -481,6 +482,46 @@ function formRow(form, n){
   return `<span class="form-row">${f.map(r => `<span class="fbox ${r}">${r}</span>`).join('')}</span>`;
 }
 
+/* ---------- dialogs ----------
+   Native prompt()/confirm() are blocked inside sandboxed embeds, which would
+   leave dead buttons, so the app uses its own overlay for both. */
+function dialog(opts){
+  const ov = document.getElementById('dialog');
+  const isPrompt = opts.type === 'prompt';
+  ov.innerHTML = `
+    <div class="sbox" style="max-width:430px" role="dialog" aria-modal="true" aria-label="${attr(opts.title)}">
+      <div class="sbox-top" style="height:52px">
+        <b style="font-size:14px;flex:1">${esc(opts.title)}</b>
+        <button class="as-close" data-cancel style="margin:0">${ic('x')}</button>
+      </div>
+      <div style="padding:16px">
+        ${opts.body ? `<p class="small muted" style="line-height:1.55;margin-bottom:${isPrompt ? '12px' : '0'}">${esc(opts.body)}</p>` : ''}
+        ${isPrompt ? `<input id="dlg-input" class="dlg-input" type="text" value="${attr(opts.value || '')}"
+          placeholder="${attr(opts.placeholder || '')}" aria-label="${attr(opts.title)}">` : ''}
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-sm" data-cancel>Cancel</button>
+        <button class="btn btn-sm ${opts.danger ? 'danger' : 'btn-primary'}" data-ok>${esc(opts.ok || 'Confirm')}</button>
+      </div>
+    </div>`;
+  ov.classList.add('on');
+  const input = ov.querySelector('#dlg-input');
+  const close = () => { ov.classList.remove('on'); ov.innerHTML = ''; document.removeEventListener('keydown', onKey); };
+  const submit = () => { const v = input ? input.value.trim() : true; close(); opts.onOk(v); };
+  function onKey(e){
+    if (e.key === 'Escape'){ e.preventDefault(); close(); }
+    if (e.key === 'Enter' && (isPrompt || !input)){ e.preventDefault(); submit(); }
+  }
+  document.addEventListener('keydown', onKey);
+  ov.onclick = e => { if (e.target === ov || e.target.closest('[data-cancel]')) close(); };
+  ov.querySelector('[data-ok]').onclick = submit;
+  if (input){ setTimeout(() => { input.focus(); input.select(); }, 30); }
+}
+const askName = (title, value, onOk) =>
+  dialog({ type:'prompt', title, value, ok:'Save', onOk: v => { if (v !== null && v !== '') onOk(v); } });
+const askConfirm = (title, body, onOk) =>
+  dialog({ type:'confirm', title, body, ok:'Delete', danger:true, onOk });
+
 /* ---------- clipboard ---------- */
 function copy(text, msg){
   const done = () => toast(msg || 'Copied');
@@ -504,6 +545,7 @@ Object.assign(FI, {
   $, $$, esc, attr, uid, nf, pct, ic, icons:P, CH,
   state:S, save, toast, isSaved, toggleSave, saveStat,
   packs, activePack, createPack, deletePack, addToPack, addToResearch,
-  pushRecent, crest, leagueBadge, avatar, initials, src, srcDot, initTips, formRow, TIP_FOOT, copy
+  pushRecent, crest, leagueBadge, avatar, initials, src, srcDot, initTips, formRow, TIP_FOOT, copy,
+  dialog, askName, askConfirm
 });
 })();

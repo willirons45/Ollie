@@ -266,12 +266,9 @@ W.research = () => {
     </div>`)}
   `,
   mount(){
-    const mk = () => {
-      const name = prompt('Name your research pack', 'Match Research');
-      if (name === null) return;
-      const p = FI.createPack(name.trim() || 'Match Research');
-      location.hash = '#/research/' + p.id;
-    };
+    const mk = () => FI.askName('Name your research pack', 'Match Research', name => {
+      location.hash = '#/research/' + FI.createPack(name || 'Match Research').id;
+    });
     FI.$('#new-pack').onclick = mk;
     const b2 = FI.$('#new-pack-2'); if (b2) b2.onclick = mk;
     const d = FI.$('#demo-pack'); if (d) d.onclick = () => location.hash = '#/research/' + FI.buildSamplePack().id;
@@ -334,15 +331,12 @@ W.researchPack = id => {
     });
     const notes = FI.$('#pack-notes');
     let t; notes.oninput = () => { clearTimeout(t); t = setTimeout(() => { p.notes = notes.value; FI.save(); }, 400); };
-    FI.$('#rename').onclick = () => {
-      const n = prompt('Rename research pack', p.title);
-      if (n === null) return;
-      p.title = n.trim() || p.title; FI.save(); FI.toast('Renamed'); FI.render();
-    };
-    FI.$('#del-pack').onclick = () => {
-      if (!confirm('Delete “' + p.title + '”? This cannot be undone.')) return;
-      FI.deletePack(p.id); FI.toast('Research pack deleted'); location.hash = '#/research';
-    };
+    FI.$('#rename').onclick = () => FI.askName('Rename research pack', p.title, n => {
+      p.title = n; FI.save(); FI.toast('Renamed'); FI.render();
+    });
+    FI.$('#del-pack').onclick = () => FI.askConfirm('Delete this research pack?',
+      `“${p.title}” and its ${p.items.length} item${p.items.length === 1 ? '' : 's'} will be removed. This cannot be undone.`,
+      () => { FI.deletePack(p.id); FI.toast('Research pack deleted'); location.hash = '#/research'; });
     FI.$('#print-pack').onclick = () => window.print();
     FI.$('#copy-pack').onclick = () => {
       const txt = `${p.title}\nFootball Intelligence research pack · ${FI.meta.season} · prototype demo data\n\n` +
@@ -692,10 +686,9 @@ W.settings = () => {
       FI.state.settings[k] = !FI.state.settings[k];
       FI.save(); FI.toast(FI.state.settings[k] ? 'Turned on' : 'Turned off'); FI.render();
     });
-    FI.$('#reset').onclick = () => {
-      if (!confirm('Clear all saved players, teams, statistics and research packs?')) return;
-      localStorage.removeItem('fi-research-v1'); location.reload();
-    };
+    FI.$('#reset').onclick = () => FI.askConfirm('Clear all saved data?',
+      'Saved players, teams, statistics and every research pack will be removed from this browser.',
+      () => { try { localStorage.removeItem('fi-research-v1'); } catch(e){} location.reload(); });
     FI.$('#seed').onclick = () => location.hash = '#/research/' + FI.buildSamplePack().id;
   }};
 };

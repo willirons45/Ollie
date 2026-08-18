@@ -73,6 +73,12 @@ scripts sharing a `window.FI` namespace. No modules, so it works over `file://`.
   so text size follows container width — `.chart` is capped at 820px for that reason.
 - `[hidden]` needs `display:none!important` because several components set an
   explicit `display`; that rule is already in `styles.css`.
+- **No native `prompt()`/`confirm()`** — they are blocked in sandboxed embeds, so
+  naming, renaming and deleting go through `FI.askName` / `FI.askConfirm`, which
+  render into `#dialog`. Drive them with `#dlg-input` and `[data-ok]`/`[data-cancel]`.
+- `node fi/build.js [out]` inlines everything into one HTML file for hosts that
+  serve a single page. The multi-file version stays the source of truth and works
+  as-is on any static host.
 
 ## Flows worth driving
 

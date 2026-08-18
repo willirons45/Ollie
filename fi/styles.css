@@ -33,7 +33,8 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{ -webkit-text-size-adjust:100%; }
 body{
-  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  /* system UI stack — every face here is actually present, so nothing falls back silently */
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   background:
     radial-gradient(900px 480px at 78% -8%, var(--bg-grad-1), transparent 62%),
     radial-gradient(760px 420px at 8% -4%, var(--bg-grad-2), transparent 60%),
@@ -372,7 +373,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 /* ============================ search overlay ============================ */
 .overlay{
   position:fixed;inset:0;z-index:100;background:rgba(3,5,8,.72);backdrop-filter:blur(6px);
-  display:flex;justify-content:center;padding:8vh 20px 20px;opacity:0;pointer-events:none;transition:opacity .16s;
+  display:flex;justify-content:center;align-items:flex-start;padding:8vh 20px 20px;opacity:0;pointer-events:none;transition:opacity .16s;
 }
 .overlay.on{opacity:1;pointer-events:auto}
 .sbox{
@@ -796,3 +797,14 @@ a.driver:hover{border-color:var(--accent-line)}
 /* source labels never squeeze the actions next to them */
 .insight-foot{flex-wrap:wrap;row-gap:8px}
 .src{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
+/* in-page dialogs */
+.dlg-input{
+  width:100%;background:var(--card-2);border:1px solid var(--line);border-radius:10px;
+  padding:11px 13px;font-size:14px;outline:none;color:var(--text);
+}
+.dlg-input:focus{border-color:var(--accent-line)}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;padding:0 16px 16px}
+.btn.danger{background:var(--loss);border-color:var(--loss);color:#2A0505;font-weight:650}
+.btn.danger:hover{background:#FF8585;border-color:#FF8585}
